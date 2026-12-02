@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B5121B">
+<title>CardMax · Your Christmas Gift Boxes</title>
+<meta name="description" content="Open your CardMax Christmas gift boxes and get up to 3% extra on your trades.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,800;0,900;1,800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/sky.webp">
+<style>
+  :root {
+    --red: #C8102E;
+    --red-deep: #7E0A1C;
+    --ink: #3B0A10;
+    --green: #1E7A43;
+    --green-dark: #155C31;
+    --cream: #FFF8EC;
+    --gold: #F2C14E;
+    --gold-light: #FFF1C2;
+    --gold-dark: #B8860B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: hidden; }
+  @supports (overflow: clip) { html, body { overflow-x: clip; } }
+  body { font-family: 'Montserrat', system-ui, sans-serif; color: #fff; background: #C41E2C; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+  body.modal-open { overflow: hidden; }
+
+  /* ---------- Background layers ---------- */
+  .bg { position: fixed; inset: 0; z-index: 0; background: #C41E2C url("assets/sky.webp") center top / cover no-repeat; }
+  .snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .flake { position: absolute; top: -10px; border-radius: 50%; background: #fff; animation: fall linear infinite, sway ease-in-out infinite alternate; }
+  @keyframes fall { to { transform: translateY(110vh); } }
+  @keyframes sway { from { margin-left: -12px; } to { margin-left: 12px; } }
+
+  .page { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 16px; }
+  .deco-garland { position: absolute; top: -6px; left: 30%; width: 70%; pointer-events: none; }
+  .deco-tl { position: absolute; top: -10px; left: -14px; width: 46%; max-width: 210px; pointer-events: none; }
+
+  /* ---------- Header ---------- */
+  header { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; padding-top: calc(84px + env(safe-area-inset-top)); }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px; background: #fff; box-shadow: 0 4px 12px rgba(80,0,10,.25); text-decoration: none; }
+  .logo img { height: 26px; width: auto; display: block; }
+  .logo span { font-weight: 800; font-size: 16px; color: var(--red); }
+
+  /* ---------- Santa ---------- */
+  .sky { position: relative; height: 120px; margin: 2px -16px 0; pointer-events: none; overflow-x: clip; }
+  .santa { position: absolute; top: 4px; left: 0; width: 200px; animation: fly 13s linear infinite; }
+  @keyframes fly { 0% { transform: translate(-230px, 18px) rotate(-6deg); } 50% { transform: translate(calc(50vw - 100px), -8px) rotate(-3deg); } 100% { transform: translate(calc(100vw + 40px), 12px) rotate(-6deg); } }
+  @media (min-width: 520px) { @keyframes fly { 0% { transform: translate(-230px, 18px) rotate(-6deg); } 50% { transform: translate(140px, -8px) rotate(-3deg); } 100% { transform: translate(520px, 12px) rotate(-6deg); } } }
+
+  /* ---------- Luxury headline ---------- */
+  .hero { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .script { font-family: 'Great Vibes', cursive; font-size: 40px; line-height: 1; color: #fff; text-shadow: 0 2px 10px rgba(90,0,12,.5); }
+  h1 {
+    margin: 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 900; font-size: 40px; line-height: 1.05; letter-spacing: .005em;
+    background: linear-gradient(180deg, #FFF8DC 0%, #FFE08A 38%, #F2C14E 55%, #C8921A 78%, #FFE7A0 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 #6E0717) drop-shadow(0 6px 14px rgba(70,0,10,.45));
+  }
+  .rule { display: flex; align-items: center; gap: 10px; color: var(--gold); margin: 6px 0 2px; }
+  .rule::before, .rule::after { content: ""; width: 54px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .rule::after { transform: scaleX(-1); }
+  .rule svg { width: 14px; height: 14px; }
+  .headline { margin: -8px -6px 0; }
+  .headline img { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; filter: drop-shadow(0 8px 16px rgba(70,0,10,.35)); }
+  .countdown { margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cd-label { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-light); text-shadow: 0 1px 6px rgba(70,0,10,.5); }
+  .cd-tiles { display: flex; gap: 8px; }
+  .cd-tile { width: 64px; padding: 8px 0 7px; border-radius: 14px; background: linear-gradient(180deg, #8E0B1F, #6A0717); border: 1.5px solid var(--gold); box-shadow: 0 6px 14px rgba(60,0,10,.35), inset 0 1px 0 rgba(255,230,160,.35); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .cd-num { font-size: 26px; font-weight: 800; line-height: 1.1; color: var(--gold-light); font-variant-numeric: tabular-nums; }
+  .cd-unit { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  .cd-dates { font-size: 13px; font-weight: 600; color: #fff; opacity: .92; }
+  .tap.locked { background: rgba(255,255,255,.85); color: #7E0A1C; }
+  .sub { margin: 0; font-size: 16px; line-height: 1.45; font-weight: 600; text-shadow: 0 2px 8px rgba(90,0,12,.45); max-width: 340px; }
+
+  /* ---------- Gift stages (no cards) ---------- */
+  .gifts { position: relative; z-index: 2; margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
+  .stage { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .stage.big { grid-column: 1 / -1; margin-top: 6px; }
+
+  .tag { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 16px 9px; border-radius: 12px; background: linear-gradient(180deg, #8E0B1F, #6A0717); border: 1.5px solid var(--gold); box-shadow: 0 6px 16px rgba(60,0,10,.35), inset 0 1px 0 rgba(255,230,160,.35); }
+  .tag::before, .tag::after { content: ""; position: absolute; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--gold); }
+  .tag::before { left: -5px; } .tag::after { right: -5px; }
+  .boost { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-weight: 900; line-height: 1.15; padding: 0 2px 2px; font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; background: linear-gradient(180deg, #FFF6D0, #F2C14E 60%, #D9A12A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .big .boost { font-size: 40px; }
+  .boost small { font-size: .55em; }
+  .bonus { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .big .bonus { font-size: 18px; }
+  .min { font-size: 12px; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
+  .qty { position: relative; z-index: 2; margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #FFE3A3; letter-spacing: .02em; }
+  .fcfs { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border-radius: 999px; background: #fff; color: var(--red); font-size: 13px; font-weight: 800; box-shadow: 0 4px 10px rgba(80,0,10,.25); }
+  .fcfs svg { width: 14px; height: 14px; color: var(--gold-dark); }
+  .big .min { font-size: 14px; }
+
+  .box-btn { position: relative; width: 100%; height: 205px; margin-top: -2px; padding: 0 0 14px; border: 0; background: none; cursor: pointer; border-radius: 20px; display: flex; align-items: flex-end; justify-content: center; }
+  .big .box-btn { height: 262px; }
+  .box-btn::before { content: ""; position: absolute; left: 50%; bottom: 20px; width: 170px; height: 170px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,226,140,.55) 0%, rgba(255,200,90,.18) 45%, rgba(255,200,90,0) 70%); animation: halo 2.6s ease-in-out infinite; }
+  .big .box-btn::before { width: 260px; height: 260px; }
+  .box-btn::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 62%; height: 26px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 45%, rgba(70,0,12,.55) 0%, rgba(70,0,12,.28) 40%, rgba(70,0,12,0) 72%); filter: blur(2px); }
+  .big .box-btn::after { width: 54%; height: 32px; }
+  .box-btn img { position: relative; z-index: 1; display: block; height: auto; filter: drop-shadow(0 3px 4px rgba(70,0,10,.35)); }
+  .box-btn:not(.is-open) img { animation: wiggle 2.6s ease-in-out infinite; transform-origin: 50% 95%; }
+  .box-btn.is-open img { animation: boxpop .6s cubic-bezier(.2,.9,.3,1.2) both; transform-origin: 50% 100%; }
+  .box-btn.is-open::before { background: radial-gradient(circle, rgba(255,236,160,.9) 0%, rgba(255,205,90,.35) 40%, rgba(255,200,90,0) 70%); }
+
+  .tap { min-height: 36px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #fff; color: var(--red); font-size: 13px; font-weight: 800; box-shadow: 0 4px 10px rgba(80,0,10,.2); }
+  .code-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 6px 0 14px; border-radius: 999px; background: #fff; color: var(--red); font-size: 15px; font-weight: 800; letter-spacing: .04em; box-shadow: 0 4px 10px rgba(80,0,10,.2); border: 0; font-family: inherit; cursor: pointer; }
+  .code-chip .ic { width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+  .code-chip .ic svg { width: 15px; height: 15px; }
+  .code-chip.done .ic { background: var(--green-dark); }
+
+  /* ---------- Coupon pop-up ---------- */
+  .modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(60,0,12,.62); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: fade .25s ease both; }
+  .ticket {
+    position: relative; width: min(340px, 100%); background: var(--cream); color: var(--ink); border-radius: 22px; padding: 22px 22px 18px; text-align: center;
+    border: 2px solid var(--gold); box-shadow: 0 24px 60px rgba(40,0,8,.55), inset 0 0 0 5px var(--cream), inset 0 0 0 6.5px rgba(200,146,26,.55);
+    animation: ticketin .55s cubic-bezier(.2,.9,.3,1.25) both;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .ticket .notch { position: absolute; top: 58%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: #8B2A36; }
+  .ticket .notch.l { left: -14px; } .ticket .notch.r { right: -14px; }
+  .ticket img { width: 120px; height: auto; margin-top: -78px; filter: drop-shadow(0 10px 14px rgba(60,0,10,.35)); }
+  .unlocked { font-family: 'Great Vibes', cursive; font-size: 30px; line-height: 1; color: var(--red); }
+  .t-boost { font-family: 'Playfair Display', Georgia, serif; font-size: 44px; font-weight: 900; line-height: 1.1; font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; color: var(--red); }
+  .t-min { font-size: 14px; font-weight: 600; color: #6B3A40; }
+  .t-min strong { color: var(--ink); }
+  .t-div { width: 100%; border-top: 2px dashed rgba(200,16,46,.35); margin: 8px 0 4px; }
+  .t-label { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--green-dark); }
+  .t-code { background: var(--red); color: #fff; border-radius: 999px; padding: 10px 28px; font-size: 26px; font-weight: 800; letter-spacing: .05em; user-select: all; }
+  .t-copy { width: 100%; min-height: 48px; margin-top: 6px; border: 0; border-radius: 999px; background: var(--green); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .t-copy.done { background: var(--green-dark); }
+  .t-close { min-height: 44px; padding: 0 16px; border: 0; background: none; color: #6B3A40; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- How to ---------- */
+  .howto { position: relative; z-index: 2; margin-top: 30px; background: linear-gradient(180deg, rgba(126,10,28,.72), rgba(100,6,20,.72)); border: 1.5px solid rgba(242,193,78,.75); border-radius: 22px; padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 10px 30px rgba(60,0,10,.3); }
+  .howto-sub { margin: -8px 0 0; font-size: 14px; color: #FFE3E3; }
+  .gsteps { display: flex; flex-direction: column; gap: 22px; list-style: none; margin: 0; padding: 0; }
+  .gstep { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .gstep + .gstep { padding-top: 22px; border-top: 1px dashed rgba(255,241,194,.35); }
+  .shot { width: 88%; align-self: center; border-radius: 18px; overflow: hidden; border: 3px solid rgba(255,241,194,.9); background: #F4F5FA; box-shadow: 0 8px 20px rgba(40,0,8,.35); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot-gift { width: auto; border: 0; border-radius: 0; box-shadow: none; background: none; }
+  .shot-gift img { width: 110px; margin: 0 auto; filter: drop-shadow(0 8px 12px rgba(40,0,8,.4)); }
+  .gstep .cap { display: flex; gap: 10px; align-items: center; font-size: 16px; line-height: 1.45; color: #FFEFEF; }
+  .gstep .cap b { color: #fff; }
+  .tip { background: rgba(255,248,236,.95); color: var(--ink); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.5; border-left: 0; }
+  .tip b { color: var(--red); }
+  .t-how { margin-top: 2px; font-size: 13px; line-height: 1.45; color: #6B3A40; }
+  .t-how a { color: var(--red); font-weight: 800; }
+  @keyframes nudge { 50% { transform: translateX(4px); } }
+  .howto h2 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 800; color: var(--gold); }
+  .step { display: flex; gap: 12px; }
+  .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--red-deep); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .step p { margin: 0; font-size: 15px; line-height: 1.5; color: #FFEFEF; }
+
+  /* Snowy land at the end of the page: one scene image, snow continues below it */
+  .land { position: relative; z-index: 1; margin: 90px calc(50% - 50vw) 0; }
+  .scene-wrap { position: relative; pointer-events: none; }
+  .scene-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: calc(min(100vw, 600px) * .16); background: linear-gradient(180deg, rgba(205,213,238,0) 0%, rgba(205,213,238,.75) 55%, #CDD5EE 100%); }
+  .ground-img { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(min(100vw, 600px) * .235); object-fit: fill; }
+  .scene-box { position: relative; max-width: 600px; margin: 0 auto; }
+  .scene-img { position: relative; display: block; width: 100%; height: auto; }
+  .snowman { position: absolute; left: 39%; bottom: 3%; width: 27%; height: auto; transform-origin: 50% 100%; animation: bob 3.2s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(90,105,160,.25)); }
+  @keyframes bob { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+  @media (min-width: 601px) {
+    .scene-img { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%); }
+  }
+  .snowfield { margin-top: 0; padding: 8px 16px calc(120px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, #CDD5EE 0%, #DFE5F3 35%, #F2F4FA 100%); }
+  .snowfield footer { max-width: 448px; margin: 0 auto; }
+  footer { position: relative; z-index: 2; font-size: 12px; line-height: 1.6; color: #fff; text-align: center; background: var(--red-deep); border-radius: 14px; padding: 10px 14px; }
+
+  /* ---------- Reindeer guide ---------- */
+  .guide { position: fixed; z-index: 10; left: max(6px, calc(50% - 234px)); bottom: calc(6px + env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 4px; pointer-events: none; transform: translateY(140%); transition: transform .5s cubic-bezier(.2,.9,.3,1.2); }
+  .guide.in { transform: none; }
+  .deer-btn { pointer-events: auto; width: 92px; height: 132px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
+  .deer-btn img { width: 92px; height: auto; display: block; filter: drop-shadow(0 6px 10px rgba(60,0,10,.35)); }
+  .deer-btn.bounce img { animation: deerhop .6s ease-out; }
+  .bubble { pointer-events: auto; position: relative; margin-bottom: 70px; max-width: 220px; background: #fff; color: var(--ink); border: 2px solid var(--gold); border-radius: 18px 18px 18px 4px; padding: 12px 38px 12px 14px; font-size: 14px; font-weight: 700; line-height: 1.4; box-shadow: 0 8px 22px rgba(60,0,10,.3); transform-origin: 0 100%; animation: bubblein .35s cubic-bezier(.2,.9,.3,1.3) both; }
+  .bubble-close { position: absolute; top: 0; right: 0; width: 36px; height: 36px; border: 0; background: none; color: #8A5A60; font-size: 20px; line-height: 1; cursor: pointer; border-radius: 0 16px 0 12px; }
+
+  .box-btn:focus-visible, .code-chip:focus-visible, .t-copy:focus-visible, .t-close:focus-visible, .guide button:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+  .fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+  [hidden] { display: none !important; }
+
+  @keyframes wiggle { 0%,70%,100% { transform: rotate(0); } 75% { transform: rotate(-6deg); } 80% { transform: rotate(6deg); } 85% { transform: rotate(-4deg); } 90% { transform: rotate(3deg); } }
+  @keyframes halo { 0%,100% { opacity: .7; transform: translateX(-50%) scale(.94); } 50% { opacity: 1; transform: translateX(-50%) scale(1.04); } }
+  @keyframes boxpop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes ticketin { from { opacity: 0; transform: translateY(40px) scale(.8); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes deerhop { 40% { transform: translateY(-16px); } }
+  @keyframes bubblein { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .snow, .sky { display: none; } }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+<main class="page">
+  <img class="deco-garland" src="assets/deco-garland.webp" alt="" aria-hidden="true">
+  <img class="deco-tl" src="assets/deco-corner-tl.webp" alt="" aria-hidden="true">
+
+  <header>
+    <a class="logo" href="https://cardmaxgift.com/" aria-label="CardMax home">
+      <!-- To bundle the logo with the page, save it as assets/logo.webp and change this src to "assets/logo.webp" -->
+      <img src="https://cardmaxgift.com/images/logo.webp" alt="CardMax" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'CardMax'}))">
+    </a>
+  </header>
+
+  <div class="sky" aria-hidden="true"><img class="santa" src="assets/santa-sleigh.webp" alt=""></div>
+
+  <section class="hero">
+    <h1 class="headline"><img src="assets/headline.webp" width="1000" height="422" alt="Merry Christmas! Your Christmas Gift Boxes are here"></h1>
+    <p class="sub">3 rate boosts, up to ₦9,000 extra on a single trade. Tap a box to reveal its code.</p>
+    <div class="fcfs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Limited coupons · first come, first served</div>
+    <div class="countdown" id="countdown">
+      <div class="cd-label" id="cdLabel">Gift boxes open in</div>
+      <div class="cd-tiles" id="cdTiles" role="timer" aria-live="off">
+        <div class="cd-tile"><span class="cd-num" id="cdD">00</span><span class="cd-unit">Days</span></div>
+        <div class="cd-tile"><span class="cd-num" id="cdH">00</span><span class="cd-unit">Hours</span></div>
+        <div class="cd-tile"><span class="cd-num" id="cdM">00</span><span class="cd-unit">Mins</span></div>
+        <div class="cd-tile"><span class="cd-num" id="cdS">00</span><span class="cd-unit">Secs</span></div>
+      </div>
+      <div class="cd-dates">4 – 25 December 2026</div>
+    </div>
+  </section>
+
+  <!-- Gift stages are built from the GIFTS list in the script below -->
+  <section class="gifts" id="gifts" aria-label="Gift boxes"></section>
+
+  <section class="howto" id="how-to-claim">
+    <h2>How to claim your code</h2>
+    <p class="howto-sub">It takes less than a minute in the CardMax app.</p>
+    <ol class="gsteps" aria-label="Steps to claim your code">
+      <li class="gstep">
+        <div class="cap"><span class="num">1</span><span>Open the CardMax app and tap <b>Me</b> at the bottom right.</span></div>
+        <div class="shot"><img src="assets/claim-step1.webp" width="540" height="582" alt="CardMax app home screen with the Me tab at the bottom right highlighted" loading="lazy"></div>
+      </li>
+      <li class="gstep">
+        <div class="cap"><span class="num">2</span><span>Tap <b>Bonus Coupons</b>.</span></div>
+        <div class="shot"><img src="assets/claim-step2.webp" width="540" height="600" alt="The Me page with Bonus Coupons highlighted" loading="lazy"></div>
+      </li>
+      <li class="gstep">
+        <div class="cap"><span class="num">3</span><span>Type or paste your code in the box, then tap <b>Claim</b>.</span></div>
+        <div class="shot"><img src="assets/claim-step3.webp" width="540" height="470" alt="The Coupon page with the code CMTREE26 typed in and the Claim button highlighted" loading="lazy"></div>
+      </li>
+      <li class="gstep gstep-last">
+        <div class="cap"><span class="num">4</span><span>When you trade a gift card that meets the code’s minimum, <b>apply the coupon</b> before you submit. Use it within <b>15 days</b> of claiming.</span></div>
+        <div class="shot shot-gift"><img src="assets/box3-open.webp" width="449" height="512" alt="" loading="lazy"></div>
+      </li>
+    </ol>
+    <div class="tip"><b>Tip:</b> codes are case-sensitive. Type <b>CMTREE26</b> in capital letters, not cmtree26. Copying the code from this page is the easiest way.</div>
+  </section>
+
+  <div class="land">
+    <div class="scene-wrap" aria-hidden="true"><img class="ground-img" src="assets/snow-ground.webp" alt=""><div class="scene-box"><img class="scene-img" src="assets/snow-scene.webp" width="1080" height="720" alt=""><img class="snowman" src="assets/snowman.webp" width="420" height="518" alt=""></div></div>
+    <div class="snowfield">
+      <footer><strong>Campaign: 4 – 25 December 2026.</strong> Coupons are limited and given on a first come, first served basis. Each code can be claimed once per user and is valid for 15 days after claiming. Boost applies to qualifying trades only.</footer>
+    </div>
+  </div>
+</main>
+
+<!-- Coupon pop-up -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="tBoost" hidden>
+  <div class="ticket">
+    <img id="tImg" alt="">
+    <div class="unlocked">You unlocked</div>
+    <div class="t-boost" id="tBoost"></div>
+    <div class="t-min"><strong id="tBonus"></strong> extra on a trade of <strong id="tMin"></strong> or more</div>
+    <div class="t-div" aria-hidden="true"></div>
+    <div class="t-label">Your coupon code</div>
+    <div class="t-code" id="tCode"></div>
+    <button class="t-copy" id="tCopy" type="button">Copy code</button>
+    <div class="t-how">Claim it in the app: <b>Me › Bonus Coupons</b>, paste the code and tap <b>Claim</b>. <a href="#how-to-claim" id="tHow">See how</a></div>
+    <button class="t-close" id="tClose" type="button">Got it</button>
+  </div>
+</div>
+
+<!-- Reindeer guide -->
+<div class="guide" id="guide">
+  <button class="deer-btn" id="deerBtn" type="button" aria-label="Show the reindeer's message"><img id="deerImg" src="assets/deer-wave.webp" alt=""></button>
+  <div class="bubble" id="bubble" role="status" hidden>
+    <span id="bubbleText"></span>
+    <button class="bubble-close" id="bubbleClose" type="button" aria-label="Close message">×</button>
+  </div>
+</div>
+
+<template id="stage-tpl">
+  <article class="stage">
+    <div class="tag"><div class="boost"></div><div class="bonus"></div><div class="min">Trade ≥ <span></span></div></div>
+    <div class="qty"></div>
+    <button class="box-btn" type="button" aria-haspopup="dialog"><img alt=""></button>
+    <div class="tap">Tap to open</div>
+    <button class="code-chip" type="button" hidden><span class="code-txt"></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span></button>
+  </article>
+</template>
+
+<script>
+  // ===== Edit the campaign here =====
+  // width / openWidth: how wide the box picture shows (px). big: true puts that box on its own row.
+  const GIFTS = [
+    { boost: '1%', min: '₦70,000',  code: 'CMTREE26', bonus: '₦700', qty: '1,500',  img: 'assets/box1.webp', openImg: 'assets/box1-open.webp', width: 118, openWidth: 122 },
+    { boost: '2%', min: '₦120,000', code: 'CMSANTA26', bonus: '₦2,400', qty: '700',img: 'assets/box2.webp', openImg: 'assets/box2-open.webp', width: 140, openWidth: 145 },
+    { boost: '3%', min: '₦300,000', code: 'CMSTAR26', bonus: '₦9,000', qty: '250', img: 'assets/box3.webp', openImg: 'assets/box3-open.webp', width: 190, openWidth: 195, big: true }
+  ];
+
+  // What the reindeer says. pose = wave | point | cheer | gift
+  const GUIDE = {
+    hello:   { pose: 'wave',  text: 'Hey there! Santa left 3 gifts just for you.' },
+    nudge:   { pose: 'point', text: 'Psst… tap a box to see what’s inside!' },
+    opened:  { pose: 'cheer', text: 'Yay! Now claim it in the app: Me \u203A Bonus Coupons.' },
+    more:    { pose: 'point', text: '{n} more to go. Keep opening!' },
+    allDone: { pose: 'gift',  text: 'Bigger trade, bigger boost. Go for the 3% box!' }
+  };
+  // Campaign window (+01:00 = Lagos time). Boxes can only be opened between these times.
+  const CAMPAIGN_START = '2026-12-04T00:00:00+01:00';
+  const CAMPAIGN_END   = '2026-12-25T23:59:59+01:00';
+  const LOCKED = {
+    before: { tap: 'Opens 4 Dec',     label: 'Gift boxes open in',  msg: { pose: 'point', text: 'Not yet! The boxes open on 4 December.' },
+              hello: { pose: 'wave', text: 'Hey there! Santa\u2019s gift boxes open on 4 December. See you then!' } },
+    ended:  { tap: 'Campaign ended',  label: 'This campaign has ended', msg: { pose: 'wave', text: 'This campaign has ended. Thanks for celebrating with us!' },
+              hello: { pose: 'wave', text: 'This campaign has ended. Thanks for celebrating with us!' } }
+  };
+  const SNOWFLAKES = 40;
+  // ==================================
+
+  // ----- Campaign clock -----
+  // For testing, add ?now=2026-12-10T12:00:00%2B01:00 to the page address.
+  const startMs = Date.parse(CAMPAIGN_START), endMs = Date.parse(CAMPAIGN_END);
+  const nowParam = new URLSearchParams(location.search).get('now');
+  const clockOffset = nowParam && !isNaN(Date.parse(nowParam)) ? Date.parse(nowParam) - Date.now() : 0;
+  const now = () => Date.now() + clockOffset;
+  const phaseAt = t => t < startMs ? 'before' : (t <= endMs ? 'live' : 'ended');
+  let phase = phaseAt(now());
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const t = document.createElement('textarea');
+      t.value = text; t.setAttribute('readonly', ''); t.style.position = 'absolute'; t.style.left = '-9999px';
+      document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+  }
+
+  // ----- Reindeer guide -----
+  const guide = $('guide'), deerBtn = $('deerBtn'), deerImg = $('deerImg'), bubble = $('bubble'), bubbleText = $('bubbleText');
+  let lastMsg = GUIDE.hello, hideTimer, nudgeTimer, openedCount = 0;
+  const remaining = () => GIFTS.length - openedCount;
+  ['wave', 'point', 'cheer', 'gift'].forEach(p => { new Image().src = 'assets/deer-' + p + '.webp'; });
+
+  function say(msg) {
+    lastMsg = msg;
+    deerImg.src = 'assets/deer-' + msg.pose + '.webp';
+    bubbleText.textContent = msg.text.replace('{n}', remaining());
+    bubble.hidden = false;
+    bubble.style.animation = 'none'; bubble.offsetHeight; bubble.style.animation = '';
+    deerBtn.classList.remove('bounce'); deerBtn.offsetHeight; deerBtn.classList.add('bounce');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { bubble.hidden = true; }, 7000);
+  }
+  deerBtn.addEventListener('click', () => say(lastMsg));
+  $('bubbleClose').addEventListener('click', () => { bubble.hidden = true; clearTimeout(hideTimer); });
+  setTimeout(() => { guide.classList.add('in'); setTimeout(() => say(phase === 'live' ? GUIDE.hello : LOCKED[phase].hello), 450); }, 900);
+  nudgeTimer = setTimeout(() => { if (openedCount === 0 && phase === 'live') say(GUIDE.nudge); }, 9000);
+
+  // ----- Coupon pop-up -----
+  const modal = $('modal'), tCopy = $('tCopy');
+  let current = null, returnFocus = null, copyTimer;
+
+  function openModal(g, opener) {
+    current = g; returnFocus = opener;
+    $('tImg').src = g.openImg;
+    $('tBoost').textContent = '+' + g.boost;
+    $('tMin').textContent = g.min;
+    $('tBonus').textContent = g.bonus;
+    $('tCode').textContent = g.code;
+    tCopy.textContent = 'Copy code'; tCopy.classList.remove('done');
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(() => tCopy.focus(), 50);
+  }
+  function closeModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (returnFocus) returnFocus.focus();
+    say(remaining() === 0 ? GUIDE.allDone : (openedCount === 1 ? GUIDE.opened : GUIDE.more));
+  }
+  tCopy.addEventListener('click', async () => {
+    await copyText(current.code);
+    tCopy.textContent = 'Copied ✓'; tCopy.classList.add('done');
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { tCopy.textContent = 'Copy code'; tCopy.classList.remove('done'); }, 2000);
+  });
+  $('tClose').addEventListener('click', closeModal);
+  $('tHow').addEventListener('click', e => { e.preventDefault(); closeModal(); $('how-to-claim').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); });
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // ----- Gift stages -----
+  const list = $('gifts'), tpl = $('stage-tpl'), tapLabels = [];
+  GIFTS.forEach((g, i) => {
+    const stage = tpl.content.firstElementChild.cloneNode(true);
+    if (g.big) stage.classList.add('big');
+    const btn = stage.querySelector('.box-btn');
+    const img = btn.querySelector('img');
+    const tap = stage.querySelector('.tap');
+    const chip = stage.querySelector('.code-chip');
+
+    stage.querySelector('.boost').innerHTML = '+' + g.boost.replace('%', '<small>%</small>');
+    stage.querySelector('.min span').textContent = g.min;
+    stage.querySelector('.bonus').textContent = g.bonus + ' bonus';
+    stage.querySelector('.qty').textContent = 'Only ' + g.qty + ' coupons';
+    stage.querySelector('.code-txt').textContent = g.code;
+    img.src = g.img;
+    img.style.width = g.width + 'px';
+    img.style.animationDelay = (i * 0.4) + 's';
+    btn.setAttribute('aria-label', 'Open the ' + g.boost + ' gift box for trades of ' + g.min + ' or more');
+    chip.setAttribute('aria-label', 'Copy coupon code ' + g.code);
+    new Image().src = g.openImg;
+
+    tapLabels.push(tap);
+    btn.addEventListener('click', () => {
+      if (phase !== 'live' && !btn.classList.contains('is-open')) {
+        say(LOCKED[phase].msg);
+        btn.querySelector('img').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+        return;
+      }
+      if (!btn.classList.contains('is-open')) {
+        btn.classList.add('is-open');
+        img.src = g.openImg;
+        img.style.width = g.openWidth + 'px';
+        tap.hidden = true;
+        chip.hidden = false;
+        openedCount++;
+        clearTimeout(nudgeTimer);
+        if (navigator.vibrate) navigator.vibrate(30);
+        celebrate(btn);
+        setTimeout(() => openModal(g, btn), reduceMotion ? 0 : 950);
+      } else {
+        openModal(g, btn);
+      }
+    });
+
+    let t;
+    chip.addEventListener('click', async () => {
+      await copyText(g.code);
+      const txt = chip.querySelector('.code-txt');
+      txt.textContent = 'Copied ✓'; chip.classList.add('done');
+      clearTimeout(t);
+      t = setTimeout(() => { txt.textContent = g.code; chip.classList.remove('done'); }, 1800);
+    });
+
+    list.appendChild(stage);
+  });
+
+  // ----- Fireworks when a box opens -----
+  const fx = $('fx'), ctx = fx.getContext('2d');
+  let sparks = [], fxRunning = false;
+  const FX_COLORS = ['#FFD86B', '#F2C14E', '#FFF6D5', '#FFFFFF', '#E8344B', '#FF8A8A'];
+  function sizeFx() { const r = devicePixelRatio || 1; fx.width = innerWidth * r; fx.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); }
+  addEventListener('resize', sizeFx); sizeFx();
+  function burst(x, y, count, speed) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.PI * 2 * i / count + Math.random() * 0.3, v = speed * (0.55 + Math.random() * 0.6);
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.009 + Math.random() * 0.01,
+        size: 2.4 + Math.random() * 3.2, color: FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)], star: Math.random() < 0.25 });
+    }
+    if (!fxRunning) { fxRunning = true; requestAnimationFrame(stepFx); }
+  }
+  function drawStar(x, y, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.35 : r * 1.6, a = Math.PI / 4 * i; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill();
+  }
+  function stepFx() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    sparks = sparks.filter(p => p.life > 0);
+    for (const p of sparks) {
+      p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.06; p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color; ctx.shadowBlur = 14;
+      if (p.star) drawStar(p.x, p.y, p.size); else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    if (sparks.length) requestAnimationFrame(stepFx); else { fxRunning = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  function flash(x, y) {
+    const f = document.createElement('div');
+    f.style.cssText = `position:fixed;left:${x - 160}px;top:${y - 160}px;width:320px;height:320px;border-radius:50%;pointer-events:none;z-index:29;background:radial-gradient(circle, rgba(255,246,213,.95) 0%, rgba(255,216,107,.55) 30%, rgba(255,216,107,0) 70%)`;
+    document.body.appendChild(f);
+    f.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.4)', opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = () => f.remove();
+  }
+  function celebrate(el) {
+    if (reduceMotion) return;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.55;
+    flash(cx, cy);
+    burst(cx, cy, 120, 9);
+    setTimeout(() => burst(innerWidth * 0.25, cy - 170, 70, 6.5), 220);
+    setTimeout(() => burst(innerWidth * 0.75, cy - 210, 70, 6.5), 420);
+    setTimeout(() => burst(innerWidth * 0.5, Math.max(120, cy - 300), 90, 7.5), 640);
+  }
+
+  // ----- Countdown -----
+  const pad = n => String(n).padStart(2, '0');
+  function applyPhase() {
+    tapLabels.forEach(t => {
+      t.textContent = phase === 'live' ? 'Tap to open' : LOCKED[phase].tap;
+      t.classList.toggle('locked', phase !== 'live');
+    });
+    $('cdLabel').textContent = phase === 'live' ? 'Gift boxes close in' : LOCKED[phase].label;
+    $('cdTiles').hidden = phase === 'ended';
+  }
+  function tick() {
+    const t = now();
+    const p = phaseAt(t);
+    if (p !== phase) { phase = p; applyPhase(); }
+    if (phase === 'ended') return;
+    let left = Math.max(0, Math.floor(((phase === 'before' ? startMs : endMs) - t) / 1000));
+    $('cdD').textContent = pad(Math.floor(left / 86400)); left %= 86400;
+    $('cdH').textContent = pad(Math.floor(left / 3600));  left %= 3600;
+    $('cdM').textContent = pad(Math.floor(left / 60));
+    $('cdS').textContent = pad(left % 60);
+  }
+  applyPhase(); tick(); setInterval(tick, 1000);
+
+  // ----- Falling snow -----
+  if (!reduceMotion) {
+    const snow = $('snow');
+    for (let i = 0; i < SNOWFLAKES; i++) {
+      const f = document.createElement('div');
+      const size = 2 + Math.random() * 5, fall = 8 + Math.random() * 10, sway = 2.5 + Math.random() * 3, delay = -Math.random() * fall;
+      f.className = 'flake';
+      f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${0.5 + Math.random() * 0.5};animation-duration:${fall}s,${sway}s;animation-delay:${delay}s,${delay}s`;
+      snow.appendChild(f);
+    }
+  }
+</script>
+</body>
+</html>
