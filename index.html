@@ -32,22 +32,25 @@
   .bg { position: fixed; inset: 0; z-index: 0; background: #C41E2C url("assets/sky.webp") center top / cover no-repeat; }
   .snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
   .flake { position: absolute; top: -10px; border-radius: 50%; background: #fff; animation: fall linear infinite, sway ease-in-out infinite alternate; }
+  .flake-shape { background: none; border-radius: 0; }
+  .flake-shape span { position: absolute; inset: 0; animation: spin linear infinite; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20'/%3E%3Cpath d='M9 4.5l3 2.5 3-2.5M9 19.5l3-2.5 3 2.5'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 2px rgba(255,255,255,.6)); }
+  @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes fall { to { transform: translateY(110vh); } }
   @keyframes sway { from { margin-left: -12px; } to { margin-left: 12px; } }
 
   .page { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 16px; }
   .deco-garland { position: absolute; top: -6px; left: 30%; width: 70%; pointer-events: none; }
-  .deco-tl { position: absolute; top: -10px; left: -14px; width: 46%; max-width: 210px; pointer-events: none; }
+  .deco-tl { position: absolute; top: -10px; left: -14px; width: 34%; max-width: 160px; pointer-events: none; }
 
   /* ---------- Header ---------- */
-  header { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; padding-top: calc(84px + env(safe-area-inset-top)); }
-  .logo { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px; background: #fff; box-shadow: 0 4px 12px rgba(80,0,10,.25); text-decoration: none; }
-  .logo img { height: 26px; width: auto; display: block; }
-  .logo span { font-weight: 800; font-size: 16px; color: var(--red); }
+  header { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; padding-top: calc(62px + env(safe-area-inset-top)); }
+  .logo { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border-radius: 999px; background: rgba(110,8,22,.78); border: 1.5px solid rgba(242,193,78,.8); box-shadow: 0 4px 12px rgba(80,0,10,.25); text-decoration: none; }
+  .logo img { height: 24px; width: auto; display: block; }
+  .logo span { font-weight: 800; font-size: 16px; color: #fff; }
 
   /* ---------- Santa ---------- */
-  .sky { position: relative; height: 120px; margin: 2px -16px 0; pointer-events: none; overflow-x: clip; }
-  .santa { position: absolute; top: 4px; left: 0; width: 200px; animation: fly 13s linear infinite; }
+  .sky { position: relative; height: 78px; margin: 2px -16px 0; pointer-events: none; overflow-x: clip; }
+  .santa { position: absolute; top: 2px; left: 0; width: 150px; animation: fly 13s linear infinite; }
   @keyframes fly { 0% { transform: translate(-230px, 18px) rotate(-6deg); } 50% { transform: translate(calc(50vw - 100px), -8px) rotate(-3deg); } 100% { transform: translate(calc(100vw + 40px), 12px) rotate(-6deg); } }
   @media (min-width: 520px) { @keyframes fly { 0% { transform: translate(-230px, 18px) rotate(-6deg); } 50% { transform: translate(140px, -8px) rotate(-3deg); } 100% { transform: translate(520px, 12px) rotate(-6deg); } } }
 
@@ -64,17 +67,17 @@
   .rule::before, .rule::after { content: ""; width: 54px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold)); }
   .rule::after { transform: scaleX(-1); }
   .rule svg { width: 14px; height: 14px; }
-  .headline { margin: -8px -6px 0; }
-  .headline img { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; filter: drop-shadow(0 8px 16px rgba(70,0,10,.35)); }
-  .countdown { margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .headline { margin: 0 -6px; }
+  .headline img { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+  .countdown { margin-top: 4px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .cd-label { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-light); text-shadow: 0 1px 6px rgba(70,0,10,.5); }
   .cd-tiles { display: flex; gap: 8px; }
-  .cd-tile { width: 64px; padding: 8px 0 7px; border-radius: 14px; background: linear-gradient(180deg, #8E0B1F, #6A0717); border: 1.5px solid var(--gold); box-shadow: 0 6px 14px rgba(60,0,10,.35), inset 0 1px 0 rgba(255,230,160,.35); display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .cd-num { font-size: 26px; font-weight: 800; line-height: 1.1; color: var(--gold-light); font-variant-numeric: tabular-nums; }
+  .cd-tile { width: 58px; padding: 6px 0 5px; border-radius: 14px; background: linear-gradient(180deg, #8E0B1F, #6A0717); border: 1.5px solid var(--gold); box-shadow: 0 6px 14px rgba(60,0,10,.35), inset 0 1px 0 rgba(255,230,160,.35); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .cd-num { font-size: 22px; font-weight: 800; line-height: 1.1; color: var(--gold-light); font-variant-numeric: tabular-nums; }
   .cd-unit { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
   .cd-dates { font-size: 13px; font-weight: 600; color: #fff; opacity: .92; }
   .tap.locked { background: rgba(255,255,255,.85); color: #7E0A1C; }
-  .sub { margin: 0; font-size: 16px; line-height: 1.45; font-weight: 600; text-shadow: 0 2px 8px rgba(90,0,12,.45); max-width: 340px; }
+  .sub { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; text-shadow: 0 2px 8px rgba(90,0,12,.45); max-width: 340px; }
 
   /* ---------- Gift stages (no cards) ---------- */
   .gifts { position: relative; z-index: 2; margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
@@ -91,7 +94,7 @@
   .big .bonus { font-size: 18px; }
   .min { font-size: 12px; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
   .qty { position: relative; z-index: 2; margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #FFE3A3; letter-spacing: .02em; }
-  .fcfs { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border-radius: 999px; background: #fff; color: var(--red); font-size: 13px; font-weight: 800; box-shadow: 0 4px 10px rgba(80,0,10,.25); }
+  .fcfs { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border-radius: 999px; background: #fff; color: var(--red); font-size: 13px; font-weight: 800; box-shadow: 0 4px 10px rgba(80,0,10,.25); white-space: nowrap; }
   .fcfs svg { width: 14px; height: 14px; color: var(--gold-dark); }
   .big .min { font-size: 14px; }
 
@@ -205,18 +208,18 @@
   <img class="deco-tl" src="assets/deco-corner-tl.webp" alt="" aria-hidden="true">
 
   <header>
-    <a class="logo" href="https://cardmaxgift.com/" aria-label="CardMax home">
+    <div class="logo">
       <!-- To bundle the logo with the page, save it as assets/logo.webp and change this src to "assets/logo.webp" -->
       <img src="https://cardmaxgift.com/images/logo.webp" alt="CardMax" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'CardMax'}))">
-    </a>
+    </div>
   </header>
 
   <div class="sky" aria-hidden="true"><img class="santa" src="assets/santa-sleigh.webp" alt=""></div>
 
   <section class="hero">
-    <h1 class="headline"><img src="assets/headline.webp" width="1000" height="422" alt="Merry Christmas! Your Christmas Gift Boxes are here"></h1>
-    <p class="sub">3 rate boosts, up to ₦9,000 extra on a single trade. Tap a box to reveal its code.</p>
-    <div class="fcfs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Limited coupons · first come, first served</div>
+    <h1 class="headline"><img src="assets/headline.webp" width="1000" height="416" alt="Merry Christmas! Your Christmas Gift Boxes are here"></h1>
+    <p class="sub">Santa left 3 surprise gifts for you.</p>
+    <div class="fcfs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Limited · first come, first served</div>
     <div class="countdown" id="countdown">
       <div class="cd-label" id="cdLabel">Gift boxes open in</div>
       <div class="cd-tiles" id="cdTiles" role="timer" aria-live="off">
@@ -246,20 +249,20 @@
       </li>
       <li class="gstep">
         <div class="cap"><span class="num">3</span><span>Type or paste your code in the box, then tap <b>Claim</b>.</span></div>
-        <div class="shot"><img src="assets/claim-step3.webp" width="540" height="470" alt="The Coupon page with the code CMTREE26 typed in and the Claim button highlighted" loading="lazy"></div>
+        <div class="shot"><img src="assets/claim-step3.webp" width="540" height="470" alt="The Coupon page with a coupon code typed in and the Claim button highlighted" loading="lazy"></div>
       </li>
       <li class="gstep gstep-last">
         <div class="cap"><span class="num">4</span><span>When you trade a gift card that meets the code’s minimum, <b>apply the coupon</b> before you submit. Use it within <b>15 days</b> of claiming.</span></div>
         <div class="shot shot-gift"><img src="assets/box3-open.webp" width="449" height="512" alt="" loading="lazy"></div>
       </li>
     </ol>
-    <div class="tip"><b>Tip:</b> codes are case-sensitive. Type <b>CMTREE26</b> in capital letters, not cmtree26. Copying the code from this page is the easiest way.</div>
+    <div class="tip"><b>Tip:</b> codes are case-sensitive, so type them in <b>CAPITAL letters</b> exactly as shown. Copying the code from this page is the easiest way.</div>
   </section>
 
   <div class="land">
     <div class="scene-wrap" aria-hidden="true"><img class="ground-img" src="assets/snow-ground.webp" alt=""><div class="scene-box"><img class="scene-img" src="assets/snow-scene.webp" width="1080" height="720" alt=""><img class="snowman" src="assets/snowman.webp" width="420" height="518" alt=""></div></div>
     <div class="snowfield">
-      <footer><strong>Campaign: 4 – 25 December 2026.</strong> Coupons are limited and given on a first come, first served basis. Each code can be claimed once per user and is valid for 15 days after claiming. Boost applies to qualifying trades only.</footer>
+      <footer><strong>Campaign: 4 – 25 December 2026.</strong> Coupons are limited and given on a first come, first served basis. Each code can be claimed once per user and is valid for 15 days after claiming. Boost applies to completed trades only.</footer>
     </div>
   </div>
 </main>
@@ -325,7 +328,8 @@
     ended:  { tap: 'Campaign ended',  label: 'This campaign has ended', msg: { pose: 'wave', text: 'This campaign has ended. Thanks for celebrating with us!' },
               hello: { pose: 'wave', text: 'This campaign has ended. Thanks for celebrating with us!' } }
   };
-  const SNOWFLAKES = 40;
+  const SNOWFLAKES = 34;
+  const SNOWFLAKE_SHAPES = 10;   // small snowflake shapes mixed into the snow
   // ==================================
 
   // ----- Campaign clock -----
@@ -539,6 +543,17 @@
       const size = 2 + Math.random() * 5, fall = 8 + Math.random() * 10, sway = 2.5 + Math.random() * 3, delay = -Math.random() * fall;
       f.className = 'flake';
       f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${0.5 + Math.random() * 0.5};animation-duration:${fall}s,${sway}s;animation-delay:${delay}s,${delay}s`;
+      snow.appendChild(f);
+    }
+    // A few small snowflake shapes mixed in: thin, soft, slow
+    for (let i = 0; i < SNOWFLAKE_SHAPES; i++) {
+      const f = document.createElement('div'), inner = document.createElement('span');
+      const size = 9 + Math.random() * 7, fall = 14 + Math.random() * 10, sway = 3 + Math.random() * 3, delay = -Math.random() * fall;
+      f.className = 'flake flake-shape';
+      f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${0.45 + Math.random() * 0.3};animation-duration:${fall}s,${sway}s;animation-delay:${delay}s,${delay}s`;
+      inner.style.animationDuration = (8 + Math.random() * 8) + 's';
+      inner.style.animationDirection = Math.random() < 0.5 ? 'normal' : 'reverse';
+      f.appendChild(inner);
       snow.appendChild(f);
     }
   }
