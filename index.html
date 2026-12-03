@@ -479,8 +479,10 @@
         ac = new AC(); master = ac.createGain(); master.gain.value = SOUND_VOLUME; master.connect(ac.destination);
         noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.6, ac.sampleRate);
         const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        // iPhone: play a tiny silent sound during the tap so later sounds are allowed
+        const unlock = ac.createBufferSource(); unlock.buffer = ac.createBuffer(1, 1, 22050); unlock.connect(ac.destination); unlock.start(0);
       }
-      if (ac.state === 'suspended') ac.resume();
+      if (ac.state !== 'running') ac.resume();
       return ac;
     } catch (e) { return null; }
   }
@@ -549,10 +551,18 @@
       else src.start(start);
     };
     if (s.buf) return go(s.buf);
-    s.file.then(ab => ab && new Promise((ok, no) => ac.decodeAudioData(ab.slice(0), ok, no)))
-      .then(buf => { s.buf = buf; go(buf); }).catch(() => {});
+    if (!s.ready) s.ready = s.file.then(ab => ab && new Promise((ok, no) => ac.decodeAudioData(ab.slice(0), ok, no))).then(buf => { if (buf) s.buf = buf; return buf; }).catch(() => null);
+    s.ready.then(buf => { if (ac.state !== 'running') ac.resume(); go(buf); });
   }
   function playSanta(delayMs) { playFile('santa', delayMs, 0.8); }
+  // Get the sound ready on the user's very first touch anywhere, so the first tap on the reindeer, snowman or Santa already has sound
+  function warmUp() {
+    if (!audio()) return;
+    Object.values(SFX).forEach(s => {
+      if (!s.ready) s.ready = s.file.then(ab => ab && new Promise((ok, no) => ac.decodeAudioData(ab.slice(0), ok, no))).then(buf => { if (buf) s.buf = buf; return buf; }).catch(() => null);
+    });
+  }
+  ['touchstart', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, warmUp, { passive: true, capture: true }));
 
   // Tap the reindeer: the full sleigh-bell clip (waits until it finishes before it can play again)
   deerBtn.addEventListener('click', () => playFile('bells', 0, 0.55, 0, 6000));
