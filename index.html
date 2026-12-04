@@ -451,7 +451,7 @@
     stage.querySelector('.boost').innerHTML = '+' + g.boost.replace('%', '<small>%</small>');
     stage.querySelector('.min span').textContent = g.min;
     stage.querySelector('.bonus').textContent = g.bonus + ' bonus';
-    stage.querySelector('.qty').textContent = 'Only ' + g.qty + ' coupons';
+    stage.querySelector('.qty').textContent = 'While stocks last';
     if (HYPE_BAR.on) {
       const bar = document.createElement('div'); bar.className = 'claimbar';
       bar.innerHTML = '<div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span></span></div><div class="track" aria-hidden="true"><div class="fill"></div></div>';
