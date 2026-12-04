@@ -97,6 +97,16 @@
   .fcfs { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border-radius: 999px; background: #fff; color: var(--red); font-size: 13px; font-weight: 800; box-shadow: 0 4px 10px rgba(80,0,10,.25); white-space: nowrap; }
   .fcfs svg { width: 14px; height: 14px; color: var(--gold-dark); }
   .big .min { font-size: 14px; }
+  .claimbar { position: relative; z-index: 2; width: min(150px, 86%); margin-top: 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .big .claimbar { width: min(230px, 70%); }
+  .claimbar .lbl { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #FFE9A8; }
+  .claimbar .lbl svg { width: 13px; height: 13px; color: #FF7A3D; animation: tick 1s steps(2) infinite; }
+  @keyframes tick { 50% { transform: rotate(8deg); } }
+  .claimbar .track { width: 100%; height: 8px; border-radius: 999px; background: rgba(60,0,10,.45); border: 1px solid rgba(242,193,78,.7); overflow: hidden; }
+  .big .claimbar .track { height: 10px; }
+  .claimbar .fill { height: 100%; width: 0; border-radius: 999px; background: repeating-linear-gradient(-45deg, rgba(255,255,255,.3) 0 6px, rgba(255,255,255,0) 6px 12px), linear-gradient(90deg, #F2C14E, #FF8A3D 60%, #E8344B); background-size: 17px 17px, 100% 100%; animation: barmove 1s linear infinite; transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes barmove { to { background-position: 17px 0, 0 0; } }
+  .qty.low { color: #fff; background: rgba(200,16,46,.9); border-radius: 999px; padding: 2px 10px; }
 
   .box-btn { position: relative; width: 100%; height: 205px; margin-top: -2px; padding: 0 0 14px; border: 0; background: none; cursor: pointer; border-radius: 20px; display: flex; align-items: flex-end; justify-content: center; }
   .big .box-btn { height: 262px; }
@@ -310,6 +320,8 @@
     { boost: '2%', min: '₦120,000', code: 'CMSANTA26', bonus: '₦2,400', qty: '700',img: 'assets/box2.webp', openImg: 'assets/box2-open.webp', width: 140, openWidth: 145 },
     { boost: '3%', min: '₦300,000', code: 'CMSTAR26', bonus: '₦9,000', qty: '250', img: 'assets/box3.webp', openImg: 'assets/box3-open.webp', width: 190, openWidth: 195, big: true }
   ];
+  // Time bar under every box: shows how much of the campaign time has passed (real, from the campaign dates). on: false hides it.
+  const HYPE_BAR = { on: true };
 
   // What the reindeer says. pose = wave | point | cheer | gift
   const GUIDE = {
@@ -409,7 +421,25 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
   // ----- Gift stages -----
-  const list = $('gifts'), tpl = $('stage-tpl'), tapLabels = [];
+  const list = $('gifts'), tpl = $('stage-tpl'), tapLabels = [], hypeBars = [];
+  function barPct() {
+    const t = now();
+    if (t <= startMs) return 0;
+    return Math.min(100, (t - startMs) / (endMs - startMs) * 100);
+  }
+  function barLabel() {
+    const t = now();
+    if (t < startMs) return 'Opens 4 Dec';
+    if (t > endMs) return 'Campaign ended';
+    const days = Math.ceil((endMs - t) / 86400000);
+    return days <= 1 ? 'Last day!' : 'Ends in ' + days + ' days';
+  }
+  function updateBars() {
+    hypeBars.forEach(h => {
+      h.fill.style.width = barPct().toFixed(1) + '%';
+      h.label.textContent = barLabel();
+    });
+  }
   GIFTS.forEach((g, i) => {
     const stage = tpl.content.firstElementChild.cloneNode(true);
     if (g.big) stage.classList.add('big');
@@ -422,6 +452,12 @@
     stage.querySelector('.min span').textContent = g.min;
     stage.querySelector('.bonus').textContent = g.bonus + ' bonus';
     stage.querySelector('.qty').textContent = 'Only ' + g.qty + ' coupons';
+    if (HYPE_BAR.on) {
+      const bar = document.createElement('div'); bar.className = 'claimbar';
+      bar.innerHTML = '<div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span></span></div><div class="track" aria-hidden="true"><div class="fill"></div></div>';
+      stage.querySelector('.qty').after(bar);
+      hypeBars.push({ g, fill: bar.querySelector('.fill'), label: bar.querySelector('span'), delay: 300 + i * 150 });
+    }
     stage.querySelector('.code-txt').textContent = g.code;
     img.src = g.img;
     img.style.width = g.width + 'px';
@@ -466,6 +502,11 @@
 
     list.appendChild(stage);
   });
+  if (hypeBars.length) {
+    hypeBars.forEach(h => { h.label.textContent = barLabel(); });
+    hypeBars.forEach(h => setTimeout(() => { updateBars(); }, h.delay));
+    setInterval(updateBars, 60000);
+  }
 
   // ----- Sound effects (made in code, no audio files). Browsers only allow sound after a tap. -----
   const SOUND_ON = true;          // set to false to switch all sounds off
@@ -564,14 +605,15 @@
   }
   ['touchstart', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, warmUp, { passive: true, capture: true }));
 
-  // Tap the reindeer: the full sleigh-bell clip (waits until it finishes before it can play again)
-  deerBtn.addEventListener('click', () => playFile('bells', 0, 0.55, 0, 6000));
+  // Tap the reindeer: 2.9 seconds of sleigh bells (waits until it finishes before it can play again)
+  deerBtn.addEventListener('click', () => playFile('bells', 0, 0.55, 2.9, 2900));
 
   // Tap the snowman: snowball hit + a wobble
   const snowmanEl = document.querySelector('.snowman');
   if (snowmanEl) snowmanEl.addEventListener('click', () => {
     playFile('snowball', 0, 0.8, 0, 400);
     snowmanEl.animate([{ rotate: '0deg' }, { rotate: '-7deg' }, { rotate: '5deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], { duration: 550, easing: 'ease-out' });
+    snowmanShow();
   });
 
   // Tap Santa's sleigh: sleigh bells + "Ho ho ho, Merry Christmas" + a sparkle
@@ -602,8 +644,114 @@
     for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.35 : r * 1.6, a = Math.PI / 4 * i; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
     ctx.closePath(); ctx.fill();
   }
+  // ----- Snowman show: a magic sparkle flies out of the snowman and writes a message in glowing gold -----
+  const SNOWMAN_TEXT = 'Merry Christmas';
+  let textActive = false, textBox = null, showT = 0, textW = 0, textFs = 0, textH = 0, dust = [];
+  function sizeText() {
+    textW = Math.floor(Math.min(innerWidth * 0.94, 440));
+    textFs = Math.round(textW / 4.4); textH = Math.round(textFs * 1.35);
+  }
+  if (document.fonts && document.fonts.load) document.fonts.load("64px 'Great Vibes'").catch(() => {});
+  const SPARK_COLORS = ['#FFF6D5', '#FFE08A', '#F2C14E', '#FFFFFF', '#FFD1DC'];
+  function sprinkle(x, y, n, spread) {
+    for (let i = 0; i < n; i++) dust.push({
+      x: x + (Math.random() - 0.5) * spread, y: y + (Math.random() - 0.5) * spread,
+      vx: (Math.random() - 0.5) * 1.1, vy: -Math.random() * 0.9 + 0.15, life: 1, decay: 0.012 + Math.random() * 0.018,
+      size: 0.8 + Math.random() * 2.2, color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)], star: Math.random() < 0.35
+    });
+  }
+  function snowmanShow() {
+    if (reduceMotion || textActive) return;
+    sizeText();
+    const r = snowmanEl.getBoundingClientRect();
+    const cx = innerWidth / 2, cy = Math.max(110, Math.min(innerHeight * 0.4, r.top - 70));
+    ctx.font = `${textFs}px 'Great Vibes', 'Playfair Display', cursive`;
+    const w = Math.min(ctx.measureText(SNOWMAN_TEXT).width, textW - 10);
+    textBox = { cx, cy, w, left: cx - w / 2, sx: r.left + r.width / 2, sy: r.top + r.height * 0.3 };
+    showT = 0; textActive = true;
+    sprinkle(textBox.sx, textBox.sy, 30, 30);
+    setTimeout(() => playChime(), 450);
+    if (!fxRunning) { fxRunning = true; requestAnimationFrame(stepFx); }
+  }
+  function drawWords(alpha, revealX, lift, scale, shineOnly) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    if (revealX != null) { ctx.beginPath(); ctx.rect(0, textBox.cy - textH, revealX, textH * 2); ctx.clip(); }
+    ctx.translate(textBox.cx, textBox.cy - lift); ctx.scale(scale, scale);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.font = `${textFs}px 'Great Vibes', 'Playfair Display', cursive`;
+    const tw = textW - 10;
+    if (!shineOnly) {
+      // 3D look: layered deep-red shadow under the letters, then a thin dark-red edge
+      for (let i = 5; i >= 1; i--) { ctx.fillStyle = i > 3 ? '#5E0714' : '#A3101F'; ctx.fillText(SNOWMAN_TEXT, i * 0.6, i * 1.1, tw); }
+      ctx.strokeStyle = '#7E0A1C'; ctx.lineWidth = 3; ctx.strokeText(SNOWMAN_TEXT, 0, 0, tw);
+    }
+    const gr = ctx.createLinearGradient(0, -textFs / 2, 0, textFs / 2);
+    gr.addColorStop(0, '#FFF8DC'); gr.addColorStop(0.45, '#FFE08A'); gr.addColorStop(0.7, '#F2C14E'); gr.addColorStop(1, '#C8921A');
+    ctx.shadowColor = 'rgba(255,214,107,.95)'; ctx.shadowBlur = 8; ctx.fillStyle = gr;
+    ctx.fillText(SNOWMAN_TEXT, 0, 0, tw);
+    ctx.restore();
+  }
+  // Timeline (frames, about 60 a second): the sparkle flies up -> writes the words -> they shine -> they fade into sparkle dust
+  function stepText() {
+    const RISE = 32, WRITE = 72, HOLD = 140, OUT = 34, END = RISE + WRITE + HOLD + OUT;
+    showT++;
+    if (showT > END && !dust.length) { textActive = false; return; }
+    const tb = textBox;
+    // soft golden glow behind the words
+    const bgA = showT < RISE ? showT / RISE : showT < RISE + WRITE + HOLD ? 1 : Math.max(0, 1 - (showT - RISE - WRITE - HOLD) / OUT);
+    if (bgA > 0) {
+      const rx = textW * 0.62, ry = textW * 0.2;
+      ctx.save(); ctx.globalAlpha = 0.42 * bgA; ctx.translate(tb.cx, tb.cy); ctx.scale(1, ry / rx);
+      const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); grd.addColorStop(0, 'rgba(255,214,107,.85)'); grd.addColorStop(0.5, 'rgba(255,196,80,.45)'); grd.addColorStop(1, 'rgba(255,196,80,0)');
+      ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    let wx = null, wy = null;
+    if (showT <= RISE) {
+      // the magic sparkle curves up from the snowman to where the words start
+      const k = showT / RISE, e = 1 - Math.pow(1 - k, 2);
+      wx = tb.sx + (tb.left - tb.sx) * e; wy = tb.sy + (tb.cy - tb.sy) * e - Math.sin(Math.PI * k) * 60;
+    } else if (showT <= RISE + WRITE) {
+      // it writes the words from left to right
+      const k = (showT - RISE) / WRITE, e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      wx = tb.left + tb.w * e; wy = tb.cy + Math.sin(k * Math.PI * 7) * textFs * 0.22;
+      drawWords(1, wx, 0, 1);
+      if (showT === RISE + WRITE) sprinkle(tb.cx, tb.cy, 60, tb.w);
+    } else if (showT <= RISE + WRITE + HOLD) {
+      drawWords(1, null, 0, 1);
+      // one soft shine sweeping across the finished words
+      const sw = (showT - RISE - WRITE) / 45;
+      if (sw > 0 && sw < 1) {
+        ctx.save(); ctx.beginPath(); ctx.rect(tb.left - 20 + sw * (tb.w + 40) - 30, tb.cy - textH, 60, textH * 2); ctx.clip();
+        ctx.globalCompositeOperation = 'lighter'; drawWords(0.55, null, 0, 1, true); ctx.restore();
+      }
+      if (Math.random() < 0.5) sprinkle(tb.left + Math.random() * tb.w, tb.cy + (Math.random() - 0.5) * textFs * 0.8, 1, 0);
+    } else if (showT <= END) {
+      const k = (showT - RISE - WRITE - HOLD) / OUT;
+      drawWords(1 - k, null, k * 12, 1 + k * 0.04);
+      sprinkle(tb.left + Math.random() * tb.w, tb.cy + (Math.random() - 0.5) * textFs * 0.6, 4, 0);
+    }
+    // the wand tip: a bright glowing star that leaves a trail of magic dust
+    if (wx != null) {
+      sprinkle(wx, wy, 4, 10);
+      ctx.save();
+      const g = ctx.createRadialGradient(wx, wy, 0, wx, wy, 22); g.addColorStop(0, 'rgba(255,250,220,.95)'); g.addColorStop(0.4, 'rgba(255,214,107,.45)'); g.addColorStop(1, 'rgba(255,214,107,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(wx, wy, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.translate(wx, wy); ctx.rotate(showT * 0.15); drawStar(0, 0, 4.5);
+      ctx.restore();
+    }
+    // magic dust: tiny twinkling sparkles that drift and fade
+    for (const d of dust) {
+      d.vx *= 0.98; d.vy += 0.012; d.x += d.vx; d.y += d.vy; d.life -= d.decay;
+      const tw = 0.6 + 0.4 * Math.sin(d.life * 30);
+      ctx.globalAlpha = Math.max(0, d.life) * tw; ctx.fillStyle = d.color;
+      if (d.star) drawStar(d.x, d.y, d.size); else { ctx.beginPath(); ctx.arc(d.x, d.y, d.size * 0.7, 0, Math.PI * 2); ctx.fill(); }
+    }
+    dust = dust.filter(d => d.life > 0);
+    ctx.globalAlpha = 1;
+  }
   function stepFx() {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (textActive) stepText();
     sparks = sparks.filter(p => p.life > 0);
     for (const p of sparks) {
       p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.06; p.x += p.vx; p.y += p.vy; p.life -= p.decay;
@@ -612,7 +760,7 @@
       if (p.star) drawStar(p.x, p.y, p.size); else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
     }
     ctx.globalAlpha = 1; ctx.shadowBlur = 0;
-    if (sparks.length) requestAnimationFrame(stepFx); else { fxRunning = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+    if (sparks.length || textActive) requestAnimationFrame(stepFx); else { fxRunning = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
   }
   function flash(x, y) {
     const f = document.createElement('div');
