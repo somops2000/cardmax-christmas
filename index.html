@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#B5121B">
 <title>CardMax · Your Christmas Gift Boxes</title>
-<meta name="description" content="Open your CardMax Christmas gift boxes and get up to 3% extra on your trades.">
+<meta name="description" content="Open your CardMax Christmas gift boxes and get up to 6% extra on your trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,800;0,900;1,800&display=swap" rel="stylesheet">
@@ -76,6 +76,15 @@
   .cd-num { font-size: 22px; font-weight: 800; line-height: 1.1; color: var(--gold-light); font-variant-numeric: tabular-nums; }
   .cd-unit { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
   .cd-dates { font-size: 13px; font-weight: 600; color: #fff; opacity: .92; }
+  .new-badge { position: absolute; top: -11px; right: -16px; z-index: 3; padding: 3px 9px; border-radius: 999px; background: var(--green); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .08em; border: 1.5px solid var(--gold); box-shadow: 0 3px 8px rgba(40,0,8,.3); transform: rotate(8deg); }
+  /* A box whose coupons are all claimed: one compact row, greyed out */
+  .stage.soldout { order: 2; grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 14px; margin-top: 8px; padding: 10px 14px; border-radius: 18px; background: rgba(70,0,12,.35); border: 1.5px dashed rgba(242,193,78,.55); cursor: pointer; text-align: left; }
+  .stage.soldout .so-img { width: 84px; height: auto; flex: none; filter: grayscale(.75) brightness(.9) drop-shadow(0 3px 4px rgba(40,0,8,.35)); opacity: .85; }
+  .stage.soldout .so-txt { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+  .so-boost { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 900; color: rgba(255,241,194,.75); line-height: 1; }
+  .so-boost s { text-decoration-thickness: 2px; }
+  .so-badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 12px; border-radius: 999px; background: #fff; color: var(--red-deep); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .so-note { font-size: 12.5px; font-weight: 600; color: #FFE9E9; line-height: 1.4; }
   .tap.locked { background: rgba(255,255,255,.85); color: #7E0A1C; }
   .sub { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; text-shadow: 0 2px 8px rgba(90,0,12,.45); max-width: 340px; }
 
@@ -140,6 +149,7 @@
   .t-boost { font-family: 'Playfair Display', Georgia, serif; font-size: 44px; font-weight: 900; line-height: 1.1; font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; color: var(--red); }
   .t-min { font-size: 14px; font-weight: 600; color: #6B3A40; }
   .t-min strong { color: var(--ink); }
+  .t-note { font-size: 12.5px; font-weight: 700; color: var(--green-dark); background: rgba(30,122,67,.1); border-radius: 999px; padding: 4px 12px; }
   .t-div { width: 100%; border-top: 2px dashed rgba(200,16,46,.35); margin: 8px 0 4px; }
   .t-label { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--green-dark); }
   .t-code { background: var(--red); color: #fff; border-radius: 999px; padding: 10px 28px; font-size: 26px; font-weight: 800; letter-spacing: .05em; user-select: all; }
@@ -228,7 +238,7 @@
 
   <section class="hero">
     <h1 class="headline"><img src="assets/headline.webp" width="1000" height="416" alt="Merry Christmas! Your Christmas Gift Boxes are here"></h1>
-    <p class="sub">Santa left 3 surprise gifts for you.</p>
+    <p class="sub">Santa left surprise gifts for you, plus extra 6% coupons to thank you for your support.</p>
     <div class="fcfs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Limited · first come, first served</div>
     <div class="countdown" id="countdown">
       <div class="cd-label" id="cdLabel">Gift boxes open in</div>
@@ -238,7 +248,7 @@
         <div class="cd-tile"><span class="cd-num" id="cdM">00</span><span class="cd-unit">Mins</span></div>
         <div class="cd-tile"><span class="cd-num" id="cdS">00</span><span class="cd-unit">Secs</span></div>
       </div>
-      <div class="cd-dates">4 – 20 December 2026</div>
+      <div class="cd-dates" id="cdDates"></div>
     </div>
   </section>
 
@@ -262,8 +272,8 @@
         <div class="shot"><img src="assets/claim-step3-v2.webp" width="540" height="470" alt="The Coupon page with a coupon code typed in and the Claim button highlighted" loading="lazy"></div>
       </li>
       <li class="gstep gstep-last">
-        <div class="cap"><span class="num">4</span><span>When you trade a gift card that meets the code’s minimum, <b>apply the coupon</b> before you submit. Use it within <b>15 days</b> of claiming.</span></div>
-        <div class="shot shot-gift"><img src="assets/box3-open.webp" width="449" height="512" alt="" loading="lazy"></div>
+        <div class="cap"><span class="num">4</span><span>When you trade a gift card that meets the code’s minimum, <b>apply the coupon</b> before you submit. Use it within <b>15 days</b> of claiming (the 6% code: within <b>5 days</b>).</span></div>
+        <div class="shot shot-gift"><img src="assets/box2-open.webp" width="368" height="470" alt="" loading="lazy"></div>
       </li>
     </ol>
     <div class="tip"><b>Tip:</b> codes are case-sensitive, so type them in <b>CAPITAL letters</b> exactly as shown. Copying the code from this page is the easiest way.</div>
@@ -272,7 +282,7 @@
   <div class="land">
     <div class="scene-wrap" aria-hidden="true"><img class="ground-img" src="assets/snow-ground.webp" alt=""><div class="scene-box"><img class="scene-img" src="assets/snow-scene.webp" width="1080" height="720" alt=""><img class="snowman" src="assets/snowman.webp" width="420" height="518" alt=""></div></div>
     <div class="snowfield">
-      <footer><strong>Campaign: 4 – 20 December 2026.</strong> Coupons are limited and given on a first come, first served basis. Each code can be claimed once per user and is valid for 15 days after claiming. Boost applies to completed trades only.</footer>
+      <footer><strong>Campaign: 4 – 20 December 2026. 6% coupons: 18 – 24 December 2026.</strong> Coupons are limited and given on a first come, first served basis. The 1%, 2% and 3% codes can be claimed once per user and are valid for 15 days after claiming. The 6% code can be claimed up to 2 times per user and is valid for 5 days after claiming. One coupon per trade. Boost applies to completed trades only.</footer>
     </div>
   </div>
 </main>
@@ -284,6 +294,7 @@
     <div class="unlocked">You unlocked</div>
     <div class="t-boost" id="tBoost"></div>
     <div class="t-min"><strong id="tBonus"></strong> extra on a trade of <strong id="tMin"></strong> or more</div>
+    <div class="t-note" id="tNote"></div>
     <div class="t-div" aria-hidden="true"></div>
     <div class="t-label">Your coupon code</div>
     <div class="t-code" id="tCode"></div>
@@ -315,30 +326,47 @@
 <script>
   // ===== Edit the campaign here =====
   // width / openWidth: how wide the box picture shows (px). big: true puts that box on its own row.
+  // start / end: only for a box with its own dates (otherwise it uses CAMPAIGN_START / CAMPAIGN_END).
+  // soldOut: true shows the box as "Fully claimed" (no code). Only set it when the coupons really are all claimed.
+  // terms: the short rule shown in the coupon pop-up. isNew: true adds a NEW badge.
   const GIFTS = [
-    { boost: '1%', min: '₦70,000',  code: 'CMTREE26', bonus: '₦700', qty: '1,500',  img: 'assets/box1.webp', openImg: 'assets/box1-open.webp', width: 118, openWidth: 122 },
-    { boost: '2%', min: '₦120,000', code: 'CMSANTA26', bonus: '₦2,400', qty: '700',img: 'assets/box2.webp', openImg: 'assets/box2-open.webp', width: 140, openWidth: 145 },
-    { boost: '3%', min: '₦300,000', code: 'CMSTAR26', bonus: '₦9,000', qty: '250', img: 'assets/box3.webp', openImg: 'assets/box3-open.webp', width: 190, openWidth: 195, big: true }
+    { boost: '1%', min: '₦70,000',  code: 'CMTREE26', bonus: '₦700', qty: '1,500',  img: 'assets/box1.webp', openImg: 'assets/box1-open.webp', width: 118, openWidth: 122,
+      terms: 'Claim once · use within 15 days' },
+    { boost: '2%', min: '₦120,000', code: 'CMSANTA26', bonus: '₦2,400', qty: '700',img: 'assets/box2.webp', openImg: 'assets/box2-open.webp', width: 140, openWidth: 145,
+      terms: 'Claim once · use within 15 days' },
+    // Box 4 (added 17 Dec). Swap img / openImg to assets/box4.webp / assets/box4-open.webp once the new art is ready.
+    { boost: '6%', min: '₦120,000', code: 'CMDEER26', bonus: '₦7,200', qty: '1,000', img: 'assets/deer-gift.webp', openImg: 'assets/deer-cheer.webp', width: 150, openWidth: 175, big: true, isNew: true,
+      start: '2026-12-18T00:00:00+01:00', end: '2026-12-24T23:59:59+01:00',
+      qtyText: 'While stocks last · claim up to 2×', terms: 'Claim up to 2 times · use within 5 days',
+      soonMsg: { pose: 'point', text: 'The extra 6% coupons arrive on 18 December. See you then!' } },
+    { boost: '3%', min: '₦300,000', code: 'CMSTAR26', bonus: '₦9,000', qty: '250', img: 'assets/box3.webp', openImg: 'assets/box3-open.webp', width: 190, openWidth: 195,
+      soldOut: true, soldOutNote: 'All 3% coupons have been claimed. Thank you!',
+      soldOutMsg: { pose: 'wave', text: 'The 3% box has been fully claimed. Thank you! Grab the extra 6% coupons instead.' } }
   ];
-  // Time bar under every box: shows how much of the campaign time has passed (real, from the campaign dates). on: false hides it.
+  // Time bar under every box: shows how much of that box's time has passed (real, from its dates). on: false hides it.
   const HYPE_BAR = { on: true };
+  const DATES_TEXT = '1% & 2%: 4 – 20 Dec · 6%: 18 – 24 Dec 2026';
 
   // What the reindeer says. pose = wave | point | cheer | gift
   const GUIDE = {
-    hello:   { pose: 'wave',  text: 'Hey there! Santa left 3 gifts just for you.' },
-    nudge:   { pose: 'point', text: 'Psst… tap a box to see what’s inside!' },
-    opened:  { pose: 'cheer', text: 'Yay! Now claim it in the app: Me \u203A Bonus Coupons.' },
-    more:    { pose: 'point', text: '{n} more to go. Keep opening!' },
-    allDone: { pose: 'gift',  text: 'Bigger trade, bigger boost. Go for the 3% box!' }
+    hello:     { pose: 'wave',  text: 'Hey there! To thank you for your support, extra 6% coupons arrive on 18 December!' },
+    helloNew:  { pose: 'wave',  text: 'Thank you for your support! Extra 6% coupons added. Limited, grab yours now!' },
+    helloLast: { pose: 'wave',  text: 'Thank you for your support! Extra 6% coupons until 24 Dec. Grab yours now!' },
+    nudge:     { pose: 'point', text: 'Psst… tap a box to see what’s inside!' },
+    opened:    { pose: 'cheer', text: 'Yay! Now claim it in the app: Me \u203A Bonus Coupons.' },
+    more:      { pose: 'point', text: '{n} more to go. Keep opening!' },
+    allDone:   { pose: 'gift',  text: 'Bigger trade, bigger boost! Use your 6% code on a trade of ₦120,000+ within 5 days.' },
+    allDoneSoon: { pose: 'gift', text: 'That\u2019s all for now. Come back on 18 December for your extra 6% coupons!' }
   };
-  // Campaign window (+01:00 = Lagos time). Boxes can only be opened between these times.
+  // Campaign window (+01:00 = Lagos time) for the boxes without their own dates. The page ends after the last box closes.
   const CAMPAIGN_START = '2026-12-04T00:00:00+01:00';
   const CAMPAIGN_END   = '2026-12-20T23:59:59+01:00';
   const LOCKED = {
     before: { tap: 'Opens 4 Dec',     label: 'Gift boxes open in',  msg: { pose: 'point', text: 'Not yet! The boxes open on 4 December.' },
               hello: { pose: 'wave', text: 'Hey there! Santa\u2019s gift boxes open on 4 December. See you then!' } },
     ended:  { tap: 'Campaign ended',  label: 'This campaign has ended', msg: { pose: 'wave', text: 'This campaign has ended. Thanks for celebrating with us!' },
-              hello: { pose: 'wave', text: 'This campaign has ended. Thanks for celebrating with us!' } }
+              hello: { pose: 'wave', text: 'This campaign has ended. Thanks for celebrating with us!' } },
+    closedMsg: { pose: 'wave', text: 'This box closed on 20 December. The extra 6% coupons are open until 24 December!' }
   };
   const SNOWFLAKES = 34;
   const SNOWFLAKE_SHAPES = 10;   // small snowflake shapes mixed into the snow
@@ -346,12 +374,17 @@
 
   // ----- Campaign clock -----
   // For testing, add ?now=2026-12-10T12:00:00%2B01:00 to the page address.
-  const startMs = Date.parse(CAMPAIGN_START), endMs = Date.parse(CAMPAIGN_END);
+  const startMs = Date.parse(CAMPAIGN_START);
+  GIFTS.forEach(g => { g.startMs = Date.parse(g.start || CAMPAIGN_START); g.endMs = Date.parse(g.end || CAMPAIGN_END); });
+  const endMs = Math.max(...GIFTS.map(g => g.endMs));   // the page shows "ended" after the last box closes
   const nowParam = new URLSearchParams(location.search).get('now');
   const clockOffset = nowParam && !isNaN(Date.parse(nowParam)) ? Date.parse(nowParam) - Date.now() : 0;
   const now = () => Date.now() + clockOffset;
   const phaseAt = t => t < startMs ? 'before' : (t <= endMs ? 'live' : 'ended');
   let phase = phaseAt(now());
+  // Each box: soldout | soon (its own start not reached) | closed (its end passed) | live
+  const giftState = (g, t = now()) => g.soldOut ? 'soldout' : t < g.startMs ? 'soon' : t > g.endMs ? 'closed' : 'live';
+  const fmtDay = ms => new Date(ms + 3600000).getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][new Date(ms + 3600000).getUTCMonth()];
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
@@ -368,7 +401,13 @@
   // ----- Reindeer guide -----
   const guide = $('guide'), deerBtn = $('deerBtn'), deerImg = $('deerImg'), bubble = $('bubble'), bubbleText = $('bubbleText');
   let lastMsg = GUIDE.hello, hideTimer, nudgeTimer, openedCount = 0;
-  const remaining = () => GIFTS.length - openedCount;
+  const remaining = () => GIFTS.filter(g => giftState(g) === 'live' && !g.opened).length;
+  function helloMsg() {
+    if (phase !== 'live') return LOCKED[phase].hello;
+    const st = GIFTS.map(g => giftState(g));
+    if (st.includes('soon')) return GUIDE.hello;
+    return st.filter(x => x === 'live').length > 1 ? GUIDE.helloNew : GUIDE.helloLast;
+  }
   ['wave', 'point', 'cheer', 'gift'].forEach(p => { new Image().src = 'assets/deer-' + p + '.webp'; });
 
   function say(msg) {
@@ -383,8 +422,8 @@
   }
   deerBtn.addEventListener('click', () => say(lastMsg));
   $('bubbleClose').addEventListener('click', () => { bubble.hidden = true; clearTimeout(hideTimer); });
-  setTimeout(() => { guide.classList.add('in'); setTimeout(() => say(phase === 'live' ? GUIDE.hello : LOCKED[phase].hello), 450); }, 900);
-  nudgeTimer = setTimeout(() => { if (openedCount === 0 && phase === 'live') say(GUIDE.nudge); }, 9000);
+  setTimeout(() => { guide.classList.add('in'); setTimeout(() => say(helloMsg()), 450); }, 900);
+  nudgeTimer = setTimeout(() => { if (openedCount === 0 && remaining() > 0) say(GUIDE.nudge); }, 9000);
 
   // ----- Coupon pop-up -----
   const modal = $('modal'), tCopy = $('tCopy');
@@ -397,6 +436,7 @@
     $('tMin').textContent = g.min;
     $('tBonus').textContent = g.bonus;
     $('tCode').textContent = g.code;
+    $('tNote').textContent = g.terms || ''; $('tNote').hidden = !g.terms;
     tCopy.textContent = 'Copy code'; tCopy.classList.remove('done');
     modal.hidden = false;
     document.body.classList.add('modal-open');
@@ -407,7 +447,7 @@
     modal.hidden = true;
     document.body.classList.remove('modal-open');
     if (returnFocus) returnFocus.focus();
-    say(remaining() === 0 ? GUIDE.allDone : (openedCount === 1 ? GUIDE.opened : GUIDE.more));
+    say(remaining() === 0 ? (GIFTS.some(g => giftState(g) === 'soon') ? GUIDE.allDoneSoon : GUIDE.allDone) : (openedCount === 1 ? GUIDE.opened : GUIDE.more));
   }
   tCopy.addEventListener('click', async () => {
     await copyText(current.code);
@@ -422,27 +462,46 @@
 
   // ----- Gift stages -----
   const list = $('gifts'), tpl = $('stage-tpl'), tapLabels = [], hypeBars = [];
-  function barPct() {
+  function barPct(g) {
     const t = now();
-    if (t <= startMs) return 0;
-    return Math.min(100, (t - startMs) / (endMs - startMs) * 100);
+    if (t <= g.startMs) return 0;
+    return Math.min(100, (t - g.startMs) / (g.endMs - g.startMs) * 100);
   }
-  function barLabel() {
+  function barLabel(g) {
     const t = now();
-    if (t < startMs) return 'Opens 4 Dec';
-    if (t > endMs) return 'Campaign ended';
-    const days = Math.ceil((endMs - t) / 86400000);
+    if (t < g.startMs) return 'Opens ' + fmtDay(g.startMs);
+    if (t > g.endMs) return 'Closed';
+    const days = Math.ceil((g.endMs - t) / 86400000);
     return days <= 1 ? 'Last day!' : 'Ends in ' + days + ' days';
   }
   function updateBars() {
     hypeBars.forEach(h => {
-      h.fill.style.width = barPct().toFixed(1) + '%';
-      h.label.textContent = barLabel();
+      h.fill.style.width = barPct(h.g).toFixed(1) + '%';
+      h.label.textContent = barLabel(h.g);
     });
   }
+  // A compact greyed-out row for a box that can no longer be opened: fully claimed (soldOut) or past its end date
+  function buildRow(g) {
+    const ended = !g.soldOut;
+    const so = document.createElement('article');
+    so.className = 'stage soldout'; so.setAttribute('role', 'button'); so.tabIndex = 0;
+    so.setAttribute('aria-label', 'The ' + g.boost + ' gift box ' + (ended ? 'has ended' : 'is fully claimed'));
+    so.innerHTML = '<img class="so-img" alt=""><div class="so-txt"><div class="so-boost"><s></s></div><span class="so-badge"></span><div class="so-note"></div></div>';
+    so.querySelector('.so-img').src = g.openImg;
+    so.querySelector('s').textContent = '+' + g.boost + ' · ' + g.bonus;
+    so.querySelector('.so-badge').textContent = ended ? 'Ended ' + fmtDay(g.endMs) : 'Fully claimed';
+    so.querySelector('.so-note').textContent = ended ? 'The ' + g.boost + ' claim period has ended. Thank you!' : g.soldOutNote;
+    const tell = () => say(ended ? LOCKED.closedMsg : g.soldOutMsg);
+    so.addEventListener('click', tell);
+    so.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tell(); } });
+    g.el = so;
+    return so;
+  }
   GIFTS.forEach((g, i) => {
+    if (g.soldOut || (giftState(g) === 'closed' && phase === 'live')) { list.appendChild(buildRow(g)); return; }
     const stage = tpl.content.firstElementChild.cloneNode(true);
     if (g.big) stage.classList.add('big');
+    if (g.isNew) { const nb = document.createElement('span'); nb.className = 'new-badge'; nb.textContent = 'NEW'; stage.querySelector('.tag').appendChild(nb); }
     const btn = stage.querySelector('.box-btn');
     const img = btn.querySelector('img');
     const tap = stage.querySelector('.tap');
@@ -451,7 +510,7 @@
     stage.querySelector('.boost').innerHTML = '+' + g.boost.replace('%', '<small>%</small>');
     stage.querySelector('.min span').textContent = g.min;
     stage.querySelector('.bonus').textContent = g.bonus + ' bonus';
-    stage.querySelector('.qty').textContent = 'While stocks last';
+    stage.querySelector('.qty').textContent = g.qtyText || 'While stocks last';
     if (HYPE_BAR.on) {
       const bar = document.createElement('div'); bar.className = 'claimbar';
       bar.innerHTML = '<div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span></span></div><div class="track" aria-hidden="true"><div class="fill"></div></div>';
@@ -466,10 +525,11 @@
     chip.setAttribute('aria-label', 'Copy coupon code ' + g.code);
     new Image().src = g.openImg;
 
-    tapLabels.push(tap);
+    tapLabels.push({ g, tap });
     btn.addEventListener('click', () => {
-      if (phase !== 'live' && !btn.classList.contains('is-open')) {
-        say(LOCKED[phase].msg);
+      const st = giftState(g);
+      if ((phase !== 'live' || st !== 'live') && !btn.classList.contains('is-open')) {
+        say(phase !== 'live' ? LOCKED[phase].msg : st === 'soon' ? (g.soonMsg || LOCKED.before.msg) : LOCKED.closedMsg);
         btn.querySelector('img').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 300 });
         return;
       }
@@ -479,7 +539,7 @@
         img.style.width = g.openWidth + 'px';
         tap.hidden = true;
         chip.hidden = false;
-        openedCount++;
+        openedCount++; g.opened = true;
         clearTimeout(nudgeTimer);
         if (navigator.vibrate) navigator.vibrate(30);
         playChime(); playJingle(0);
@@ -500,10 +560,11 @@
       t = setTimeout(() => { txt.textContent = g.code; chip.classList.remove('done'); }, 1800);
     });
 
+    g.el = stage;
     list.appendChild(stage);
   });
   if (hypeBars.length) {
-    hypeBars.forEach(h => { h.label.textContent = barLabel(); });
+    hypeBars.forEach(h => { h.label.textContent = barLabel(h.g); });
     hypeBars.forEach(h => setTimeout(() => { updateBars(); }, h.delay));
     setInterval(updateBars, 60000);
   }
@@ -781,25 +842,44 @@
 
   // ----- Countdown -----
   const pad = n => String(n).padStart(2, '0');
+  // The countdown runs to the next box closing time (e.g. 1% & 2% on 20 Dec, then 6% on 24 Dec)
+  function cdTarget(t) {
+    if (phase === 'before') return { ms: startMs, label: LOCKED.before.label };
+    const open = GIFTS.filter(g => !g.soldOut && g.endMs >= t);
+    if (!open.length) return null;
+    const ms = Math.min(...open.map(g => g.endMs));
+    const names = open.filter(g => g.endMs === ms).map(g => g.boost);
+    return { ms, label: names.join(' & ') + (names.length > 1 ? ' boxes close in' : ' box closes in') };
+  }
+  const stateKey = () => phase + GIFTS.map(g => giftState(g)).join();
+  let lastKey = '';
   function applyPhase() {
-    tapLabels.forEach(t => {
-      t.textContent = phase === 'live' ? 'Tap to open' : LOCKED[phase].tap;
-      t.classList.toggle('locked', phase !== 'live');
+    GIFTS.forEach(g => {
+      if (phase === 'live' && !g.soldOut && !g.opened && giftState(g) === 'closed' && g.el && !g.el.classList.contains('soldout')) g.el.replaceWith(buildRow(g));
     });
-    $('cdLabel').textContent = phase === 'live' ? 'Gift boxes close in' : LOCKED[phase].label;
-    $('cdTiles').hidden = phase === 'ended';
+    tapLabels.forEach(({ g, tap }) => {
+      const st = giftState(g);
+      tap.textContent = phase !== 'live' ? LOCKED[phase].tap : st === 'live' ? 'Tap to open' : st === 'soon' ? 'Opens ' + fmtDay(g.startMs) : 'Closed';
+      tap.classList.toggle('locked', phase !== 'live' || st !== 'live');
+    });
+    const c = cdTarget(now());
+    $('cdLabel').textContent = phase === 'ended' || !c ? LOCKED.ended.label : c.label;
+    $('cdTiles').hidden = phase === 'ended' || !c;
+    lastKey = stateKey();
   }
   function tick() {
     const t = now();
-    const p = phaseAt(t);
-    if (p !== phase) { phase = p; applyPhase(); }
-    if (phase === 'ended') return;
-    let left = Math.max(0, Math.floor(((phase === 'before' ? startMs : endMs) - t) / 1000));
+    phase = phaseAt(t);
+    if (stateKey() !== lastKey) applyPhase();
+    const c = cdTarget(t);
+    if (phase === 'ended' || !c) return;
+    let left = Math.max(0, Math.floor((c.ms - t) / 1000));
     $('cdD').textContent = pad(Math.floor(left / 86400)); left %= 86400;
     $('cdH').textContent = pad(Math.floor(left / 3600));  left %= 3600;
     $('cdM').textContent = pad(Math.floor(left / 60));
     $('cdS').textContent = pad(left % 60);
   }
+  $('cdDates').textContent = DATES_TEXT;
   applyPhase(); tick(); setInterval(tick, 1000);
 
   // ----- Falling snow -----
